@@ -1,12 +1,13 @@
 import { emojiId, emojiTag } from "./emoji.js";
 import { translate } from "./i18n.js";
 
-function menuButton(language, emoji, key, callbackData) {
+function menuButton(language, emoji, key, callbackData, style = "") {
   const id = emojiId(emoji);
   return {
     text: translate(language, key),
     callback_data: callbackData,
     ...(id ? { custom_emoji_id: id } : {}),
+    ...(style ? { style } : {}),
   };
 }
 
@@ -36,23 +37,24 @@ export function mainMenuText(language) {
  */
 export function mainMenuKeyboard(language, { admin = false, downloadUrl = "" } = {}) {
   const rows = [
-    [menuButton(language, "shop", "buttonShop", "menu:shop")],
+    [menuButton(language, "shop", "buttonShop", "menu:shop", "success")],
     [
-      menuButton(language, "profile", "buttonProfile", "menu:profile"),
-      menuButton(language, "lock", "buttonNumbers", "menu:numbers"),
+      menuButton(language, "profile", "buttonProfile", "menu:profile", "primary"),
+      menuButton(language, "lock", "buttonNumbers", "menu:numbers", "primary"),
     ],
-    [menuButton(language, "daily", "buttonDaily", "menu:daily")],
+    [menuButton(language, "daily", "buttonDaily", "menu:daily", "success")],
     [
       downloadUrl
         ? {
             text: translate(language, "buttonDownload"),
             url: downloadUrl,
+            style: "primary",
             ...(emojiId("download") ? { custom_emoji_id: emojiId("download") } : {}),
           }
-        : menuButton(language, "download", "buttonDownload", "menu:download"),
-      menuButton(language, "info", "buttonAbout", "menu:about"),
+        : menuButton(language, "download", "buttonDownload", "menu:download", "primary"),
+      menuButton(language, "info", "buttonAbout", "menu:about", "primary"),
     ],
   ];
-  if (admin) rows.push([menuButton(language, null, "buttonAdmin", "admin:menu")]);
+  if (admin) rows.push([menuButton(language, null, "buttonAdmin", "admin:menu", "danger")]);
   return { inline_keyboard: rows };
 }
