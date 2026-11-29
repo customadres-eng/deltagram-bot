@@ -10,3 +10,4 @@ npm-debug.log*
 pgdata/
 pgdata_dev/
 .DS_Store
+logs/
