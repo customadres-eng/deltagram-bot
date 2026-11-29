@@ -206,4 +206,7 @@ async function shutdown(signal) {
 process.once("SIGINT", () => shutdown("SIGINT"));
 process.once("SIGTERM", () => shutdown("SIGTERM"));
 
-await bot.start({ allowed_updates: ["message", "callback_query", "pre_checkout_query"], onStart: () => console.log("Bot polling started") });
+// A shorter long-poll timeout (10s instead of the 30s default) makes the bot
+// pick up queued updates sooner if a poll connection silently dies on a flaky
+// network, at the cost of slightly more getUpdates requests.
+await bot.start({ allowed_updates: ["message", "callback_query", "pre_checkout_query"], timeout: 10, onStart: () => console.log("Bot polling started") });
