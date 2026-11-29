@@ -61,9 +61,14 @@ export function loadConfig() {
     gramsrvToken: required("GRAMSRV_TOKEN"),
     gramsrvActor: (process.env.GRAMSRV_ACTOR ?? "deltagram-store").trim(),
     publicBaseURL: (process.env.PUBLIC_BASE_URL ?? "https://example.com").replace(/\/+$/, ""),
-    // "Скачать" button target. Empty value keeps it a callback that shows the
-    // download page from publicBaseURL instead of an external URL button.
-    downloadUrl: (process.env.DOWNLOAD_URL || "https://dltagram.duckdns.org").trim().replace(/\/+$/, ""),
+    // Legacy "download page" target, kept for compatibility. The main menu now
+    // opens the Android / Windows / MacBook picker instead.
+    downloadUrl: (process.env.DOWNLOAD_URL || "https://t.me/deltagram_downloader").trim().replace(/\/+$/, ""),
+    // Installer sources for the download menu: a Telegram file_id, an HTTP(S)
+    // URL or a local path (local paths over 50 MB need a local Bot API server).
+    downloadApk: (process.env.DOWNLOAD_APK ?? "").trim(),
+    downloadWindows: (process.env.DOWNLOAD_WINDOWS ?? "").trim(),
+    downloadMac: (process.env.DOWNLOAD_MAC ?? "").trim(),
     // Optional owner-only "Gift Lab" Mini App button in the shop.
     giftLabURL: (process.env.GIFTLAB_URL ?? "").trim(),
     dbUrl: databaseURL(),

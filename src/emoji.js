@@ -2,9 +2,10 @@
 // (id 1269403972611866648, short name NewsEmoji, 100 animations).
 //
 // Message text renders them with <tg-emoji emoji-id="…">fallback</tg-emoji>;
-// inline buttons use the custom_emoji_id field. Both are accepted by the Bot
-// API only if the bot owns a Fragment username or if the bot owner has a
-// Telegram Premium subscription, so every send path has a plain-emoji fallback.
+// inline buttons accept them only via `icon_custom_emoji_id`, which Telegram
+// enables for bots that own a Fragment username. This bot does not have one
+// yet, so keyboards prefix the plain fallback emoji instead (see menu.js).
+// Every send path also keeps a plain-emoji fallback.
 export const CUSTOM_EMOJI = Object.freeze({
   sparkle: { id: "5325547803936572038", fallback: "✨" },
   shop: { id: "5229064374403998351", fallback: "🛍" },
@@ -13,6 +14,13 @@ export const CUSTOM_EMOJI = Object.freeze({
   daily: { id: "5413879192267805083", fallback: "🗓" },
   download: { id: "5406745015365943482", fallback: "⬇️" },
   info: { id: "5334544901428229844", fallback: "ℹ️" },
+  attach: { id: "5305265301917549162", fallback: "📎" },
+  desktop: { id: "5282843764451195532", fallback: "🖥" },
+  globe: { id: "5447410659077661506", fallback: "🌐" },
+  pin: { id: "5397782960512444700", fallback: "📌" },
+  check: { id: "5206607081334906820", fallback: "✔️" },
+  arrow: { id: "5416117059207572332", fallback: "➡️" },
+  shield: { id: "5251203410396458957", fallback: "🛡" },
 });
 
 export function emojiId(name) {
@@ -34,13 +42,13 @@ export function stripCustomEmoji(text) {
   return String(text ?? "").replace(/<tg-emoji\b[^>]*>(.*?)<\/tg-emoji>/gs, "$1");
 }
 
-/** Deep copy of reply_markup without custom_emoji_id fields. */
+/** Deep copy of reply_markup without custom-emoji button fields. */
 export function stripMarkupEmoji(markup) {
   if (!markup || typeof markup !== "object") return markup;
   if (Array.isArray(markup)) return markup.map((item) => stripMarkupEmoji(item));
   const copy = {};
   for (const [key, value] of Object.entries(markup)) {
-    if (key === "custom_emoji_id") continue;
+    if (key === "custom_emoji_id" || key === "icon_custom_emoji_id") continue;
     copy[key] = stripMarkupEmoji(value);
   }
   return copy;

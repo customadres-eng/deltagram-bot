@@ -1,9 +1,11 @@
-import { Bot, GrammyError, HttpError, InlineKeyboard } from "grammy";
+import { Bot, GrammyError, HttpError, InlineKeyboard, InputFile } from "grammy";
 import { randomInt, randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { buildPayload, catalog, findProduct, KINDS, localizeProduct, normalizeUsername, parsePayload, productsOfKind } from "./catalog.js";
-import { stripCustomEmoji, stripMarkupEmoji } from "./emoji.js";
+import { downloadCaption } from "./downloads.js";
+import { emojiTag, stripCustomEmoji, stripMarkupEmoji } from "./emoji.js";
 import { normalizeLanguage, translate, translateError } from "./i18n.js";
-import { mainMenuKeyboard, mainMenuText } from "./menu.js";
+import { downloadKeyboard, downloadMenuText, mainMenuKeyboard, mainMenuText } from "./menu.js";
 import { isRandomMode, isRealMode, rejectRandomInRealMode } from "./real-number.js";
 import { createProxyAgent, describeProxy } from "./proxy.js";
 import {
@@ -23,6 +25,21 @@ const spinPrizes = Object.freeze([
 
 function escapeHTML(value) {
   return String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+}
+
+/**
+ * A download source can be a Telegram file_id (no size limit), an HTTP(S) URL
+ * or a local path. Local files over 50 MB only work with a local Bot API server.
+ * A `chat_id:message_id` pair is handled with copyMessage instead.
+ */
+function documentSource(value) {
+  if (/^https?:\/\//i.test(value)) return value;
+  return existsSync(value) ? new InputFile(value) : value;
+}
+
+function copyTarget(value) {
+  const match = /^(-?\d+):(\d+)$/.exec(value);
+  return match ? { chatId: Number(match[1]), messageId: Number(match[2]) } : null;
 }
 
 async function catalogContext(db) {
@@ -854,10 +871,7 @@ export function createBot({ config, db, gramsrv, recurring = null }) {
       );
     }
     if (page === "download") {
-      const kb = new InlineKeyboard()
-        .url(tr(ctx.from.id, "downloadButton"), config.downloadUrl).row()
-        .text(tr(ctx.from.id, "back"), "menu:home");
-      return editOrReply(ctx, tr(ctx.from.id, "downloadText"), kb);
+      return editOrReply(ctx, downloadMenuText(language, escapeHTML(config.productName)), downloadKeyboard(language));
     }
     if (page === "about") {
       const support = config.publicUsername ? `@${config.publicUsername}` : config.publicBaseURL;
@@ -868,6 +882,33 @@ export function createBot({ config, db, gramsrv, recurring = null }) {
       return editOrReply(ctx, text, kb);
     }
     if (page === "settings") return editOrReply(ctx, tr(ctx.from.id, "settingsTitle"), settingsKeyboard(language, user, config));
+  });
+
+  bot.callbackQuery(/^download:(android|windows|mac)$/, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const language = languageOf(ctx.from.id);
+    const platform = ctx.match[1];
+    const source = { android: config.downloadApk, windows: config.downloadWindows, mac: config.downloadMac }[platform];
+    if (!source) return editOrReply(ctx, `${emojiTag("warning")} ${tr(ctx.from.id, "downloadMissing")}`, downloadKeyboard(language));
+    const caption = downloadCaption({ language, product: config.productName, platform });
+    const target = copyTarget(source);
+    const send = (options) => (target
+      ? ctx.api.copyMessage(ctx.chat.id, target.chatId, target.messageId, options)
+      : ctx.replyWithDocument(documentSource(source), options));
+    try {
+      try {
+        await send({ caption, parse_mode: "HTML" });
+      } catch (error) {
+        if (!isCustomEmojiError(error)) throw error;
+        await send({ caption: stripCustomEmoji(caption), parse_mode: "HTML" });
+      }
+    } catch (error) {
+      console.error("Download delivery failed", platform, error);
+      const text = /too large|413|entity too large/i.test(String(error?.description ?? error?.message ?? error))
+        ? tr(ctx.from.id, "downloadTooLarge")
+        : tr(ctx.from.id, "downloadFailed");
+      return editOrReply(ctx, `${emojiTag("warning")} ${text}`, downloadKeyboard(language));
+    }
   });
 
   bot.callbackQuery(/^numbers:new$/, async (ctx) => {
