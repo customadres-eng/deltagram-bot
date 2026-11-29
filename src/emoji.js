@@ -21,6 +21,8 @@ export const CUSTOM_EMOJI = Object.freeze({
   check: { id: "5206607081334906820", fallback: "✔️" },
   arrow: { id: "5416117059207572332", fallback: "➡️" },
   shield: { id: "5251203410396458957", fallback: "🛡" },
+  warning: { id: "5447644880824181073", fallback: "⚠️" },
+  cross: { id: "5210952531676504517", fallback: "❌" },
 });
 
 export function emojiId(name) {
