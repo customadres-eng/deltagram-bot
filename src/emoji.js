@@ -2,10 +2,9 @@
 // (id 1269403972611866648, short name NewsEmoji, 100 animations).
 //
 // Message text renders them with <tg-emoji emoji-id="…">fallback</tg-emoji>;
-// inline buttons accept them only via `icon_custom_emoji_id`, which Telegram
-// enables for bots that own a Fragment username. This bot does not have one
-// yet, so keyboards prefix the plain fallback emoji instead (see menu.js).
-// Every send path also keeps a plain-emoji fallback.
+// inline buttons use `icon_custom_emoji_id`. The global layer in premium.js
+// decorates every outgoing message and keyboard automatically, and keeps a
+// plain-emoji fallback for clients where custom emoji are unavailable.
 export const CUSTOM_EMOJI = Object.freeze({
   sparkle: { id: "5325547803936572038", fallback: "✨" },
   shop: { id: "5229064374403998351", fallback: "🛍" },
@@ -23,6 +22,25 @@ export const CUSTOM_EMOJI = Object.freeze({
   shield: { id: "5251203410396458957", fallback: "🛡" },
   warning: { id: "5447644880824181073", fallback: "⚠️" },
   cross: { id: "5210952531676504517", fallback: "❌" },
+  chat: { id: "5443038326535759644", fallback: "💬" },
+  gear: { id: "5341715473882955310", fallback: "⚙️" },
+  money: { id: "5409048419211682843", fallback: "💵" },
+  moneyOut: { id: "5231005931550030290", fallback: "💸" },
+  trash: { id: "5445267414562389170", fallback: "🗑" },
+  refresh: { id: "5375338737028841420", fallback: "🔄" },
+  star: { id: "5438496463044752972", fallback: "⭐️" },
+  eye: { id: "5210956306952758910", fallback: "👀" },
+  clock: { id: "5386367538735104399", fallback: "⌛" },
+  crown: { id: "5217822164362739968", fallback: "👑" },
+  home: { id: "5416041192905265756", fallback: "🏠" },
+  search: { id: "5231012545799666522", fallback: "🔍" },
+  mail: { id: "5253742260054409879", fallback: "✉️" },
+  gift: { id: "5406683434124859552", fallback: "🛍" },
+  pause: { id: "5359543311897998264", fallback: "⏸" },
+  play: { id: "5348125953090403204", fallback: "▶️" },
+  fire: { id: "5424972470023104089", fallback: "🔥" },
+  edit: { id: "5395444784611480792", fallback: "✏️" },
+  bell: { id: "5458603043203327669", fallback: "🔔" },
 });
 
 export function emojiId(name) {

@@ -10,6 +10,7 @@ import { isRealMode } from "./real-number.js";
 import { describeProxy } from "./proxy.js";
 import { deliverWithRetry } from "./delivery-retry.js";
 import { RecurringStarsScheduler } from "./recurring.js";
+import { installPremiumEmoji } from "./premium.js";
 
 const config = loadConfig();
 const db = new BotDatabase(config.dbUrl, { authSecret: config.deltamentAuthSecret });
@@ -19,6 +20,9 @@ await db.pool.query("SELECT retired FROM numbers LIMIT 0");
 const gramsrv = new GramsrvClient(config);
 const recurring = new RecurringStarsScheduler({ config, db, gramsrv });
 const bot = createBot({ config, db, gramsrv, recurring });
+// Decorate every outgoing message and inline button with pack emoji. Installed
+// here rather than inside createBot so unit tests keep their own API stubs.
+installPremiumEmoji(bot);
 recurring.setNotifier((summary) => notifyRecurringGrants({ bot, config, db }, summary));
 
 function authJSON(response, status, body) {
